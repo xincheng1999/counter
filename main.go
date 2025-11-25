@@ -1,7 +1,11 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+)
 
 func main() {
-    fmt.Println("Hello, word counter!")
+	data, _ := os.ReadFile("./word.txt")
+	fmt.Println("data:", string(data))
 }
