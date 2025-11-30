@@ -11,9 +11,28 @@ import "testing"
 func TestCountWords(t *testing.T) {
 	input := "one two three four"
 	expected := 4
-	result := countWords([]byte(input))
+	result := CountWords([]byte(input))
 	//assertion
 	if result != expected {
+		t.Log("expected:", expected, "got:", result)
+		t.Fail()
+	}
+
+	input = "" //edge case
+	expected = 0
+	result = CountWords([]byte(input))
+	//assertion
+	if result != expected {
+		t.Log("expected:", expected, "got:", result)
+		t.Fail()
+	}
+
+	input = " "
+	expected = 0
+	result = CountWords([]byte(input))
+	//assertion
+	if result != expected {
+		t.Log("expected:", expected, "got:", result)
 		t.Fail()
 	}
 }
