@@ -19,7 +19,11 @@ func main() {
 	filenames := os.Args[1:]
 
 	for _, filename := range filenames {
-		wordCount := CountWordsInFile(filename)
+		wordCount, err := CountWordsInFile(filename)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "counter:", err)
+			continue
+		}
 		fmt.Println(wordCount, filename)
 		total += wordCount
 	}
@@ -30,14 +34,13 @@ func main() {
 
 }
 
-func CountWordsInFile(filename string) int {
+func CountWordsInFile(filename string) (int, error) {
 	file, err := os.Open(filename) //os.Open打开一个文件，返回一个文件句柄和一个错误，该文件句柄是一个io.Reader接口类型
 	if err != nil {
-		log.SetFlags(0)
-		log.Fatalln("failed to read file:", err)
+		return 0, err
 	}
 
-	return CountWords(file)
+	return CountWords(file), nil
 }
 
 func CountWords(file io.Reader) int {
