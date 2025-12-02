@@ -21,7 +21,7 @@ func main() {
 	for _, filename := range filenames {
 		wordCount, err := CountWordsInFile(filename)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "counter:", err)
+			fmt.Fprintln(os.Stderr, "counter:", err) //print error message to standard error
 			continue
 		}
 		fmt.Println(wordCount, filename)
@@ -39,6 +39,7 @@ func CountWordsInFile(filename string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	defer file.Close() //确保文件在函数结束时关闭
 
 	return CountWords(file), nil
 }
