@@ -1,43 +1,34 @@
 package main
 
 import (
-	"bytes"
+	"bufio"
 	"fmt"
+	"io"
+	"log"
 	"os"
 )
 
 func main() {
-	data, _ := os.ReadFile("./word.txt") //data is a byte slice
+	file, err := os.Open("./word.txt")
+	if err != nil {
+		log.SetFlags(0)
+		log.Fatalln("failed to read file:", err)
+	}
 
-	wordCount := CountWords(data)
-	fmt.Println("Word count:", wordCount)
+	wordCount := CountWords(file)
+	fmt.Println(wordCount)
+
 }
 
-func CountWords(data []byte) int {
-	words := bytes.Fields(data)
-	return len(words)
+func CountWords(file io.Reader) int {
+	wordCount := 0
 
-	// wordCount := 0
-	// wasSpace := true
-	// for _, x := range data {
-	// 	isSpace := (x == ' ' || x == '\n' || x == '\t')
-	// 	if wasSpace && !isSpace {
-	// 		wordCount++
-	// 	}
-	// 	wasSpace = isSpace
-	// }
+	scanner := bufio.NewScanner(file)
+	scanner.Split(bufio.ScanWords)
 
-	// return wordCount
+	for scanner.Scan() {
+		wordCount++
+	}
 
-	// if len(data) == 0 {
-	// 	return 0
-	// }
-
-	// wordCount := 0
-	// for _, x := range data { //range return two values: index and value
-	// 	if x == ' ' {
-	// 		wordCount++
-	// 	}
-	// }
-	// return wordCount + 1
+	return wordCount
 }

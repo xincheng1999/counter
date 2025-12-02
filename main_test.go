@@ -7,6 +7,7 @@ package main_test // important: use main_test to avoid import cycle with main pa
 testing.T 类型提供了许多方法用于报告测试失败或记录测试信息
 */
 import (
+	"strings"
 	"testing"
 
 	counter "github.com/xincheng1999/counter" // import the main package with an alias (counter)
@@ -64,7 +65,8 @@ func TestCountWords(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) { //subtest
 			//execution
-			result := counter.CountWords([]byte(tc.input))
+			r := strings.NewReader(tc.input)
+			result := counter.CountWords(r)
 			//assertion
 			if result != tc.expected {
 				t.Log("input:", tc.input, "expected:", tc.expected, "got:", result)
@@ -72,31 +74,4 @@ func TestCountWords(t *testing.T) {
 			}
 		})
 	}
-
-	// input := "one two three four"
-	// expected := 4
-	// result := CountWords([]byte(input))
-	// //assertion
-	// if result != expected {
-	// 	t.Log("expected:", expected, "got:", result)
-	// 	t.Fail()
-	// }
-
-	// input = "" //edge case
-	// expected = 0
-	// result = CountWords([]byte(input))
-	// //assertion
-	// if result != expected {
-	// 	t.Log("expected:", expected, "got:", result)
-	// 	t.Fail()
-	// }
-
-	// input = " "
-	// expected = 0
-	// result = CountWords([]byte(input))
-	// //assertion
-	// if result != expected {
-	// 	t.Log("expected:", expected, "got:", result)
-	// 	t.Fail()
-	// }
 }
