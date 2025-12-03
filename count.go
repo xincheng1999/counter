@@ -6,14 +6,27 @@ import (
 	"os"
 )
 
-func CountWordsInFile(filename string) (int, error) {
+type Counts struct {
+	Lines int
+	Words int
+	Bytes int
+}
+
+func CountFile(filename string) (Counts, error) {
 	file, err := os.Open(filename) //os.Open打开一个文件，返回一个文件句柄和一个错误，该文件句柄是一个io.Reader接口类型
 	if err != nil {
-		return 0, err
+		return Counts{}, err //返回一个空的Counts结构体和错误
 	}
 	defer file.Close() //确保文件在函数结束时关闭
 
-	return CountWords(file), nil
+	lines := CountLines(file)
+	words := CountWords(file)
+	bytes := CountBytes(file)
+	return Counts{
+		Lines: lines,
+		Words: words,
+		Bytes: bytes,
+	}, nil
 }
 
 func CountWords(file io.Reader) int { //io.Reader接口类型，可以接受任何实现了Read方法的类型
