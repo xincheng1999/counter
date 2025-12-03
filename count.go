@@ -12,21 +12,32 @@ type Counts struct {
 	Bytes int
 }
 
+func GetCounts(f io.ReadSeeker) Counts {
+	const offsetStart = 0 //文件开头位置, avoid magic number
+
+	lines := CountLines(f)
+	f.Seek(offsetStart, io.SeekStart) //将文件偏移量重置到文件开头
+	words := CountWords(f)
+	f.Seek(offsetStart, io.SeekStart) //将文件偏移量重置到文件开头
+	bytes := CountBytes(f)
+
+	return Counts{
+		Lines: lines,
+		Words: words,
+		Bytes: bytes,
+	}
+}
+
 func CountFile(filename string) (Counts, error) {
 	file, err := os.Open(filename) //os.Open打开一个文件，返回一个文件句柄和一个错误，该文件句柄是一个io.Reader接口类型
+	// 文件描述符包含一个offset，即文件下次读取或写入的位置
 	if err != nil {
 		return Counts{}, err //返回一个空的Counts结构体和错误
 	}
 	defer file.Close() //确保文件在函数结束时关闭
 
-	lines := CountLines(file)
-	words := CountWords(file)
-	bytes := CountBytes(file)
-	return Counts{
-		Lines: lines,
-		Words: words,
-		Bytes: bytes,
-	}, nil
+	counts := GetCounts(file)
+	return counts, nil
 }
 
 func CountWords(file io.Reader) int { //io.Reader接口类型，可以接受任何实现了Read方法的类型
