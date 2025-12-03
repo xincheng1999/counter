@@ -75,3 +75,44 @@ func TestCountWords(t *testing.T) {
 		})
 	}
 }
+
+func TestCountLines(t *testing.T) {
+	testCases := []struct {
+		name     string
+		input    string
+		expected int
+	}{{
+		name:     "Simple five words, 1 new line",
+		input:    "one two three four five\n", // \n表示new line character
+		expected: 1,
+	}, {
+		name:     "empty file",
+		input:    "",
+		expected: 0,
+	}, {
+		name:     "no new lines",
+		input:    "just some text without new lines",
+		expected: 0,
+	}, {
+		name:     "no new line at end",
+		input:    "line one\nline two\nlinethree",
+		expected: 2,
+	}, {
+		name:     "multi newline string",
+		input:    "\n\n\n\n\n",
+		expected: 5,
+	},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := strings.NewReader(tc.input)
+			res := counter.CountLines(r)
+
+			if res != tc.expected {
+				t.Logf("expected: %d got %d", tc.expected, res)
+				t.Fail()
+			}
+		})
+	}
+}
