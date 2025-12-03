@@ -11,10 +11,6 @@ import (
 func main() {
 	log.SetFlags(0)
 
-	if len(os.Args) < 2 {
-		log.Fatalln("error: must provide at least one filename")
-	}
-
 	total := 0
 	filenames := os.Args[1:]
 
@@ -26,6 +22,12 @@ func main() {
 		}
 		fmt.Println(wordCount, filename)
 		total += wordCount
+	}
+
+	if len(filenames) == 0 {
+		// Handle stdin
+		wordCount := CountWords(os.Stdin)
+		fmt.Println(wordCount)
 	}
 
 	if len(filenames) > 1 {
@@ -44,7 +46,7 @@ func CountWordsInFile(filename string) (int, error) {
 	return CountWords(file), nil
 }
 
-func CountWords(file io.Reader) int {
+func CountWords(file io.Reader) int { //io.Reader接口类型，可以接受任何实现了Read方法的类型
 	wordCount := 0
 
 	scanner := bufio.NewScanner(file)
