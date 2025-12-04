@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
+	"strings"
 )
 
 type Counts struct {
@@ -13,13 +15,27 @@ type Counts struct {
 	Bytes int
 }
 
-func (c Counts) Print(w io.Writer, filenames ...string) { //methods根据receiver类型来区分，这里是Counts类型，io.Writer接口类型，可以接受任何实现了Write方法的类型
-	// variadic parameter filenames allows zero or more string arguments
-	fmt.Fprintf(w, "%d %d %d", c.Lines, c.Words, c.Bytes)
-	for _, filename := range filenames {
-		fmt.Fprintf(w, " %s", filename)
+func (c Counts) Print(w io.Writer, opts DisplayOptions, suffixes ...string) { //methods根据receiver类型来区分，这里是Counts类型，io.Writer接口类型，可以接受任何实现了Write方法的类型
+	// variadic parameter filenames allows zero or more string arguments, and should be the last parameter
+	temp := []string{}
+
+	if opts.ShouldShowLines() {
+		temp = append(temp, strconv.Itoa(c.Lines))
 	}
-	fmt.Fprintf(w, "\n")
+
+	if opts.ShouldShowWords() {
+		temp = append(temp, strconv.Itoa(c.Words))
+	}
+
+	if opts.ShouldShowBytes() {
+		temp = append(temp, strconv.Itoa(c.Bytes))
+	}
+
+	temp = append(temp, suffixes...) //append the suffixes to temp slice
+
+	line := strings.Join(temp, " ")
+
+	fmt.Fprintln(w, line)
 }
 
 // Add will modify the receiver Counts by adding the values from other Counts

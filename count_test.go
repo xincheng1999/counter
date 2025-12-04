@@ -186,6 +186,7 @@ func TestGetCounts(t *testing.T) {
 func TestPrintCounts(t *testing.T) {
 	type inputs struct {
 		counts   counter.Counts
+		opts     counter.DisplayOptions
 		filename []string
 	}
 
@@ -196,6 +197,23 @@ func TestPrintCounts(t *testing.T) {
 	}{
 		{
 			name: "simple five words.txt",
+			input: inputs{
+				counts: counter.Counts{
+					Lines: 1,
+					Words: 5,
+					Bytes: 24,
+				},
+				opts: counter.DisplayOptions{
+					ShowLines: true,
+					ShowWords: true,
+					ShowBytes: true,
+				},
+				filename: []string{"words.txt"},
+			},
+			expected: "1 5 24 words.txt\n",
+		},
+		{
+			name: "simple five words.txt no options",
 			input: inputs{
 				counts: counter.Counts{
 					Lines: 1,
@@ -214,17 +232,56 @@ func TestPrintCounts(t *testing.T) {
 					Words: 4,
 					Bytes: 20,
 				},
+				opts: counter.DisplayOptions{
+					ShowLines: true,
+					ShowWords: true,
+					ShowBytes: true,
+				},
 			},
 			expected: "1 4 20\n",
+		},
+		{
+			name: "simple five words.txt show lines only",
+			input: inputs{
+				counts: counter.Counts{
+					Lines: 1,
+					Words: 5,
+					Bytes: 24,
+				},
+				opts: counter.DisplayOptions{
+					ShowLines: true,
+					ShowWords: false,
+					ShowBytes: false,
+				},
+				filename: []string{"words.txt"},
+			},
+			expected: "1 words.txt\n",
+		},
+		{
+			name: "simple five words.txt show words only",
+			input: inputs{
+				counts: counter.Counts{
+					Lines: 1,
+					Words: 5,
+					Bytes: 24,
+				},
+				opts: counter.DisplayOptions{
+					ShowLines: false,
+					ShowWords: true,
+					ShowBytes: false,
+				},
+				filename: []string{"words.txt"},
+			},
+			expected: "5 words.txt\n",
 		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			buffer := &bytes.Buffer{}
-			tc.input.counts.Print(buffer, tc.input.filename...) // use triple dot syntax as suffix to get a string slice type argument
+			tc.input.counts.Print(buffer, tc.input.opts, tc.input.filename...) // use triple dot syntax as suffix to get a string slice type argument
 			if buffer.String() != tc.expected {
-				t.Logf("expected %v got %v", []byte(tc.expected), buffer.Bytes())
+				t.Logf("expected %v got %v", tc.expected, buffer.String())
 				t.Fail()
 			}
 		})
