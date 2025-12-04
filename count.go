@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 type Counts struct {
@@ -45,20 +46,34 @@ func (c *Counts) Add(other Counts) {
 	c.Bytes += other.Bytes
 }
 
-func GetCounts(f io.ReadSeeker) Counts {
-	const offsetStart = 0 //文件开头位置, avoid magic number
+func GetCounts(f io.Reader) Counts {
+	res := Counts{}
 
-	lines := CountLines(f)
-	f.Seek(offsetStart, io.SeekStart) //将文件偏移量重置到文件开头
-	words := CountWords(f)
-	f.Seek(offsetStart, io.SeekStart) //将文件偏移量重置到文件开头
-	bytes := CountBytes(f)
+	isInsideWord := false
 
-	return Counts{
-		Lines: lines,
-		Words: words,
-		Bytes: bytes,
+	reader := bufio.NewReader(f)
+
+	for {
+		r, size, err := reader.ReadRune()
+		if err != nil {
+			break
+		}
+
+		res.Bytes += size
+
+		if r == '\n' {
+			res.Lines++
+		}
+
+		isSpace := unicode.IsSpace(r)
+		if !isSpace && !isInsideWord {
+			res.Words++
+			isInsideWord = true
+		}
+		isInsideWord = !isSpace
 	}
+
+	return res
 }
 
 func CountFile(filename string) (Counts, error) {
