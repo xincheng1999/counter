@@ -7,6 +7,7 @@ package main_test // important: use main_test to avoid import cycle with main pa
 testing.T 类型提供了许多方法用于报告测试失败或记录测试信息
 */
 import (
+	"bytes"
 	"strings"
 	"testing"
 
@@ -177,6 +178,99 @@ func TestGetCounts(t *testing.T) {
 
 			if res != tc.expected {
 				t.Logf("expected %v got %v", tc.expected, res)
+			}
+		})
+	}
+}
+
+func TestPrintCounts(t *testing.T) {
+	type inputs struct {
+		counts   counter.Counts
+		filename []string
+	}
+
+	testCases := []struct {
+		name     string
+		input    inputs
+		expected string
+	}{
+		{
+			name: "simple five words.txt",
+			input: inputs{
+				counts: counter.Counts{
+					Lines: 1,
+					Words: 5,
+					Bytes: 24,
+				},
+				filename: []string{"words.txt"},
+			},
+			expected: "1 5 24 words.txt\n",
+		},
+		{
+			name: "no filename",
+			input: inputs{
+				counts: counter.Counts{
+					Lines: 1,
+					Words: 4,
+					Bytes: 20,
+				},
+			},
+			expected: "1 4 20\n",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			buffer := &bytes.Buffer{}
+			tc.input.counts.Print(buffer, tc.input.filename...) // use triple dot syntax as suffix to get a string slice type argument
+			if buffer.String() != tc.expected {
+				t.Logf("expected %v got %v", []byte(tc.expected), buffer.Bytes())
+				t.Fail()
+			}
+		})
+	}
+}
+
+func TestAddCounts(t *testing.T) {
+	type inputs struct {
+		counts counter.Counts
+		other  counter.Counts
+	}
+
+	testCases := []struct {
+		name     string
+		input    inputs
+		expected counter.Counts
+	}{
+		{
+			name: "simple add by one",
+			input: inputs{
+				counts: counter.Counts{
+					Lines: 1,
+					Words: 4,
+					Bytes: 24,
+				},
+				other: counter.Counts{
+					Lines: 2,
+					Words: 5,
+					Bytes: 30,
+				},
+			},
+			expected: counter.Counts{
+				Lines: 3,
+				Words: 9,
+				Bytes: 54,
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			res := tc.input.counts
+			res.Add(tc.input.other)
+			if res != tc.expected {
+				t.Logf("expected %v got %v", tc.expected, res)
+				t.Fail()
 			}
 		})
 	}

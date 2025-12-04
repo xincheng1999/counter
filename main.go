@@ -9,7 +9,7 @@ import (
 func main() {
 	log.SetFlags(0)
 
-	total := 0
+	totals := Counts{}
 	filenames := os.Args[1:]
 
 	for _, filename := range filenames {
@@ -18,17 +18,16 @@ func main() {
 			fmt.Fprintln(os.Stderr, "counter:", err) //print error message to standard error
 			continue
 		}
-		fmt.Println(counts.Lines, counts.Words, counts.Bytes, filename)
-		total += counts.Words
+		counts.Print(os.Stdout, filename)
+		totals.Add(counts)
 	}
 
 	if len(filenames) == 0 {
 		// Handle stdin
-		counts := GetCounts(os.Stdin)
-		fmt.Println(counts.Lines, counts.Words, counts.Bytes, "")
+		GetCounts(os.Stdin).Print(os.Stdout)
 	}
 
 	if len(filenames) > 1 {
-		fmt.Println(total, "total")
+		totals.Print(os.Stdout, "total")
 	}
 }

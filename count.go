@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"fmt"
 	"io"
 	"os"
 )
@@ -10,6 +11,22 @@ type Counts struct {
 	Lines int
 	Words int
 	Bytes int
+}
+
+func (c Counts) Print(w io.Writer, filenames ...string) { //methods根据receiver类型来区分，这里是Counts类型，io.Writer接口类型，可以接受任何实现了Write方法的类型
+	// variadic parameter filenames allows zero or more string arguments
+	fmt.Fprintf(w, "%d %d %d", c.Lines, c.Words, c.Bytes)
+	for _, filename := range filenames {
+		fmt.Fprintf(w, " %s", filename)
+	}
+	fmt.Fprintf(w, "\n")
+}
+
+// Add will modify the receiver Counts by adding the values from other Counts
+func (c *Counts) Add(other Counts) {
+	c.Lines += other.Lines
+	c.Words += other.Words
+	c.Bytes += other.Bytes
 }
 
 func GetCounts(f io.ReadSeeker) Counts {
