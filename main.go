@@ -3,15 +3,18 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"os"
+	"strings"
 	"text/tabwriter"
 )
 
 type DisplayOptions struct {
-	ShowLines bool
-	ShowWords bool
-	ShowBytes bool
+	ShowLines  bool
+	ShowWords  bool
+	ShowBytes  bool
+	ShowHeader bool
 }
 
 func (d DisplayOptions) ShouldShowLines() bool {
@@ -35,6 +38,22 @@ func (d DisplayOptions) ShouldShowBytes() bool {
 	return d.ShowBytes
 }
 
+func (d DisplayOptions) PrintHeader(w io.Writer) {
+	temp := []string{}
+	if d.ShouldShowLines() {
+		temp = append(temp, "Lines")
+	}
+	if d.ShouldShowWords() {
+		temp = append(temp, "Words")
+	}
+	if d.ShouldShowBytes() {
+		temp = append(temp, "Bytes")
+	}
+
+	line := strings.Join(temp, "\t") + "\t"
+	fmt.Fprintln(w, line)
+}
+
 func main() {
 	opts := DisplayOptions{}
 
@@ -56,6 +75,12 @@ func main() {
 		"Used to toggle whether or not to show byte count",
 	)
 
+	flag.BoolVar(&opts.ShowHeader,
+		"header",
+		false,
+		"Used to toggle whether or not to show column headers",
+	)
+
 	flag.Parse() // parse command-line flags
 
 	log.SetFlags(0)
@@ -65,6 +90,10 @@ func main() {
 	totals := Counts{}
 	filenames := flag.Args() // get non-flag command-line arguments
 	didError := false
+
+	if opts.ShowHeader {
+		opts.PrintHeader(wr)
+	}
 
 	for _, filename := range filenames {
 		counts, err := CountFile(filename)
