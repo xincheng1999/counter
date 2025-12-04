@@ -210,7 +210,7 @@ func TestPrintCounts(t *testing.T) {
 				},
 				filename: []string{"words.txt"},
 			},
-			expected: "1 5 24 words.txt\n",
+			expected: "1\t5\t24\t words.txt\n",
 		},
 		{
 			name: "simple five words.txt no options",
@@ -222,7 +222,7 @@ func TestPrintCounts(t *testing.T) {
 				},
 				filename: []string{"words.txt"},
 			},
-			expected: "1 5 24 words.txt\n",
+			expected: "1\t5\t24\t words.txt\n",
 		},
 		{
 			name: "no filename",
@@ -238,7 +238,7 @@ func TestPrintCounts(t *testing.T) {
 					ShowBytes: true,
 				},
 			},
-			expected: "1 4 20\n",
+			expected: "1\t4\t20\t\n",
 		},
 		{
 			name: "simple five words.txt show lines only",
@@ -255,7 +255,7 @@ func TestPrintCounts(t *testing.T) {
 				},
 				filename: []string{"words.txt"},
 			},
-			expected: "1 words.txt\n",
+			expected: "1\t words.txt\n",
 		},
 		{
 			name: "simple five words.txt show words only",
@@ -272,7 +272,7 @@ func TestPrintCounts(t *testing.T) {
 				},
 				filename: []string{"words.txt"},
 			},
-			expected: "5 words.txt\n",
+			expected: "5\t words.txt\n",
 		},
 	}
 

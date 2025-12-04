@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"text/tabwriter"
 )
 
 type DisplayOptions struct {
@@ -36,6 +37,7 @@ func (d DisplayOptions) ShouldShowBytes() bool {
 
 func main() {
 	opts := DisplayOptions{}
+
 	flag.BoolVar(&opts.ShowLines,
 		"l",
 		false,
@@ -54,31 +56,40 @@ func main() {
 		"Used to toggle whether or not to show byte count",
 	)
 
-	flag.Parse()
-
-	fmt.Println(opts)
+	flag.Parse() // parse command-line flags
 
 	log.SetFlags(0)
 
+	wr := tabwriter.NewWriter(os.Stdout, 0, 8, 1, ' ', tabwriter.AlignRight)
+
 	totals := Counts{}
 	filenames := flag.Args() // get non-flag command-line arguments
+	didError := false
 
 	for _, filename := range filenames {
 		counts, err := CountFile(filename)
 		if err != nil {
+			didError = true
 			fmt.Fprintln(os.Stderr, "counter:", err) //print error message to standard error
 			continue
 		}
-		counts.Print(os.Stdout, opts, filename)
+		counts.Print(wr, opts, filename)
 		totals.Add(counts)
 	}
 
 	if len(filenames) == 0 {
 		// Handle stdin
-		GetCounts(os.Stdin).Print(os.Stdout, opts)
+		GetCounts(os.Stdin).Print(wr, opts)
 	}
 
 	if len(filenames) > 1 {
-		totals.Print(os.Stdout, opts, "total")
+		totals.Print(wr, opts, "total")
 	}
+
+	wr.Flush()
+
+	if didError {
+		os.Exit(1) // exit with status code 1 if there was any error
+	}
+
 }

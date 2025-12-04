@@ -16,7 +16,8 @@ type Counts struct {
 	Bytes int
 }
 
-func (c Counts) Print(w io.Writer, opts DisplayOptions, suffixes ...string) { //methods根据receiver类型来区分，这里是Counts类型，io.Writer接口类型，可以接受任何实现了Write方法的类型
+func (c Counts) Print(w io.Writer, opts DisplayOptions, suffixes ...string) {
+	// methods根据receiver类型来区分，这里是Counts类型，io.Writer接口类型，可以接受任何实现了Write方法的类型
 	// variadic parameter filenames allows zero or more string arguments, and should be the last parameter
 	temp := []string{}
 
@@ -32,11 +33,16 @@ func (c Counts) Print(w io.Writer, opts DisplayOptions, suffixes ...string) { //
 		temp = append(temp, strconv.Itoa(c.Bytes))
 	}
 
-	temp = append(temp, suffixes...) //append the suffixes to temp slice
+	line := strings.Join(temp, "\t") + "\t"
 
-	line := strings.Join(temp, " ")
+	fmt.Fprintf(w, "%s", line)
 
-	fmt.Fprintln(w, line)
+	suffixStr := strings.Join(suffixes, " ")
+
+	if suffixStr != "" {
+		fmt.Fprintf(w, " %s", suffixStr)
+	}
+	fmt.Fprint(w, "\n")
 }
 
 // Add will modify the receiver Counts by adding the values from other Counts
