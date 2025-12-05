@@ -1,5 +1,6 @@
-package counter_test // important: use main_test to avoid import cycle with main package
+package counter // important: use main_test to avoid import cycle with main package
 
+//now this is a internal/whitebox test file, it can access private fields and methods
 /*
 以_test.go 结尾的文件会被 go test 命令自动识别为测试文件
 测试文件中每个以 Test 开头的函数都会被当作一个独立的测试用例运行
@@ -11,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xincheng1999/counter"
 	"github.com/xincheng1999/counter/display"
 )
 
@@ -68,7 +68,7 @@ func TestCountWords(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) { //subtest
 			//execution
 			r := strings.NewReader(tc.input)
-			result := counter.GetCounts(r).Words
+			result := GetCounts(r).words
 			//assertion
 			if result != tc.expected {
 				t.Log("input:", tc.input, "expected:", tc.expected, "got:", result)
@@ -106,7 +106,7 @@ func TestCountBytes(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
-			res := counter.GetCounts(r).Bytes
+			res := GetCounts(r).bytes
 
 			if res != tc.expected {
 				t.Logf("expected: %d got %d", tc.expected, res)
@@ -147,7 +147,7 @@ func TestCountLines(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
-			res := counter.GetCounts(r).Lines
+			res := GetCounts(r).lines
 
 			if res != tc.expected {
 				t.Logf("expected: %d got %d", tc.expected, res)
@@ -161,21 +161,21 @@ func TestGetCounts(t *testing.T) {
 	testCases := []struct {
 		name     string
 		input    string
-		expected counter.Counts
+		expected Counts
 	}{{
 		name:  "simple five words",
 		input: "one two three four five",
-		expected: counter.Counts{
-			Lines: 1,
-			Words: 5,
-			Bytes: 24,
+		expected: Counts{
+			lines: 1,
+			words: 5,
+			bytes: 24,
 		},
 	}}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
-			res := counter.GetCounts(r)
+			res := GetCounts(r)
 
 			if res != tc.expected {
 				t.Logf("expected %v got %v", tc.expected, res)
@@ -186,7 +186,7 @@ func TestGetCounts(t *testing.T) {
 
 func TestPrintCounts(t *testing.T) {
 	type inputs struct {
-		counts   counter.Counts
+		counts   Counts
 		opts     display.NewOptionsArgs // display.NewOptionsArgs是可以公开访问的结构体，用于初始化display.Options
 		filename []string
 	}
@@ -199,10 +199,10 @@ func TestPrintCounts(t *testing.T) {
 		{
 			name: "simple five words.txt",
 			input: inputs{
-				counts: counter.Counts{
-					Lines: 1,
-					Words: 5,
-					Bytes: 24,
+				counts: Counts{
+					lines: 1,
+					words: 5,
+					bytes: 24,
 				},
 				opts: display.NewOptionsArgs{
 					ShowLines: true,
@@ -216,10 +216,10 @@ func TestPrintCounts(t *testing.T) {
 		{
 			name: "simple five words.txt no options",
 			input: inputs{
-				counts: counter.Counts{
-					Lines: 1,
-					Words: 5,
-					Bytes: 24,
+				counts: Counts{
+					lines: 1,
+					words: 5,
+					bytes: 24,
 				},
 				filename: []string{"words.txt"},
 			},
@@ -228,10 +228,10 @@ func TestPrintCounts(t *testing.T) {
 		{
 			name: "no filename",
 			input: inputs{
-				counts: counter.Counts{
-					Lines: 1,
-					Words: 4,
-					Bytes: 20,
+				counts: Counts{
+					lines: 1,
+					words: 4,
+					bytes: 20,
 				},
 				opts: display.NewOptionsArgs{
 					ShowLines: true,
@@ -244,10 +244,10 @@ func TestPrintCounts(t *testing.T) {
 		{
 			name: "simple five words.txt show lines only",
 			input: inputs{
-				counts: counter.Counts{
-					Lines: 1,
-					Words: 5,
-					Bytes: 24,
+				counts: Counts{
+					lines: 1,
+					words: 5,
+					bytes: 24,
 				},
 				opts: display.NewOptionsArgs{
 					ShowLines: true,
@@ -261,10 +261,10 @@ func TestPrintCounts(t *testing.T) {
 		{
 			name: "simple five words.txt show words only",
 			input: inputs{
-				counts: counter.Counts{
-					Lines: 1,
-					Words: 5,
-					Bytes: 24,
+				counts: Counts{
+					lines: 1,
+					words: 5,
+					bytes: 24,
 				},
 				opts: display.NewOptionsArgs{
 					ShowLines: false,
@@ -291,33 +291,33 @@ func TestPrintCounts(t *testing.T) {
 
 func TestAddCounts(t *testing.T) {
 	type inputs struct {
-		counts counter.Counts
-		other  counter.Counts
+		counts Counts
+		other  Counts
 	}
 
 	testCases := []struct {
 		name     string
 		input    inputs
-		expected counter.Counts
+		expected Counts
 	}{
 		{
 			name: "simple add by one",
 			input: inputs{
-				counts: counter.Counts{
-					Lines: 1,
-					Words: 4,
-					Bytes: 24,
+				counts: Counts{
+					lines: 1,
+					words: 4,
+					bytes: 24,
 				},
-				other: counter.Counts{
-					Lines: 2,
-					Words: 5,
-					Bytes: 30,
+				other: Counts{
+					lines: 2,
+					words: 5,
+					bytes: 30,
 				},
 			},
-			expected: counter.Counts{
-				Lines: 3,
-				Words: 9,
-				Bytes: 54,
+			expected: Counts{
+				lines: 3,
+				words: 9,
+				bytes: 54,
 			},
 		},
 	}

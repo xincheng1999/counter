@@ -13,16 +13,16 @@ import (
 )
 
 type Counts struct { // Counts结构体用于存储统计的file行数、单词数和字节数
-	Lines int
-	Words int
-	Bytes int
+	lines int
+	words int
+	bytes int
 }
 
 // Add will modify the receiver Counts by adding the values from other Counts
 func (c *Counts) Add(other Counts) {
-	c.Lines += other.Lines
-	c.Words += other.Words
-	c.Bytes += other.Bytes
+	c.lines += other.lines
+	c.words += other.words
+	c.bytes += other.bytes
 }
 
 func (c Counts) Print(w io.Writer, opts display.Options, suffixes ...string) {
@@ -31,15 +31,15 @@ func (c Counts) Print(w io.Writer, opts display.Options, suffixes ...string) {
 	temp := []string{}
 
 	if opts.ShouldShowLines() {
-		temp = append(temp, strconv.Itoa(c.Lines))
+		temp = append(temp, strconv.Itoa(c.lines))
 	}
 
 	if opts.ShouldShowWords() {
-		temp = append(temp, strconv.Itoa(c.Words))
+		temp = append(temp, strconv.Itoa(c.words))
 	}
 
 	if opts.ShouldShowBytes() {
-		temp = append(temp, strconv.Itoa(c.Bytes))
+		temp = append(temp, strconv.Itoa(c.bytes))
 	}
 
 	line := strings.Join(temp, "\t") + "\t"
@@ -68,15 +68,15 @@ func GetCounts(f io.Reader) Counts {
 			break
 		}
 
-		res.Bytes += size
+		res.bytes += size
 
 		if r == '\n' {
-			res.Lines++
+			res.lines++
 		}
 
 		isSpace := unicode.IsSpace(r)
 		if !isSpace && !isInsideWord {
-			res.Words++
+			res.words++
 			isInsideWord = true
 		}
 		isInsideWord = !isSpace
