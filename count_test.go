@@ -1,4 +1,4 @@
-package main_test // important: use main_test to avoid import cycle with main package
+package counter_test // important: use main_test to avoid import cycle with main package
 
 /*
 以_test.go 结尾的文件会被 go test 命令自动识别为测试文件
@@ -11,7 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	counter "github.com/xincheng1999/counter" // import the main package with an alias (counter)
+	"github.com/xincheng1999/counter"
+	"github.com/xincheng1999/counter/display"
 )
 
 func TestCountWords(t *testing.T) {
@@ -186,7 +187,7 @@ func TestGetCounts(t *testing.T) {
 func TestPrintCounts(t *testing.T) {
 	type inputs struct {
 		counts   counter.Counts
-		opts     counter.DisplayOptions
+		opts     display.Options
 		filename []string
 	}
 
@@ -203,7 +204,7 @@ func TestPrintCounts(t *testing.T) {
 					Words: 5,
 					Bytes: 24,
 				},
-				opts: counter.DisplayOptions{
+				opts: display.Options{
 					ShowLines: true,
 					ShowWords: true,
 					ShowBytes: true,
@@ -232,7 +233,7 @@ func TestPrintCounts(t *testing.T) {
 					Words: 4,
 					Bytes: 20,
 				},
-				opts: counter.DisplayOptions{
+				opts: display.Options{
 					ShowLines: true,
 					ShowWords: true,
 					ShowBytes: true,
@@ -248,7 +249,7 @@ func TestPrintCounts(t *testing.T) {
 					Words: 5,
 					Bytes: 24,
 				},
-				opts: counter.DisplayOptions{
+				opts: display.Options{
 					ShowLines: true,
 					ShowWords: false,
 					ShowBytes: false,
@@ -265,7 +266,7 @@ func TestPrintCounts(t *testing.T) {
 					Words: 5,
 					Bytes: 24,
 				},
-				opts: counter.DisplayOptions{
+				opts: display.Options{
 					ShowLines: false,
 					ShowWords: true,
 					ShowBytes: false,

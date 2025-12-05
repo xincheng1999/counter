@@ -1,61 +1,20 @@
 package main
 
+// 将主代码放在专门的cmd目录下，将共享代码放在项目根目录下的包中，有助于代码的组织和复用
+
 import (
 	"flag"
 	"fmt"
-	"io"
 	"log"
 	"os"
-	"strings"
 	"text/tabwriter"
+
+	"github.com/xincheng1999/counter"
+	"github.com/xincheng1999/counter/display"
 )
 
-type DisplayOptions struct {
-	ShowLines  bool
-	ShowWords  bool
-	ShowBytes  bool
-	ShowHeader bool
-}
-
-func (d DisplayOptions) ShouldShowLines() bool {
-	if !d.ShowLines && !d.ShowWords && !d.ShowBytes {
-		return true
-	}
-	return d.ShowLines
-}
-
-func (d DisplayOptions) ShouldShowWords() bool {
-	if !d.ShowLines && !d.ShowWords && !d.ShowBytes {
-		return true
-	}
-	return d.ShowWords
-}
-
-func (d DisplayOptions) ShouldShowBytes() bool {
-	if !d.ShowLines && !d.ShowWords && !d.ShowBytes {
-		return true
-	}
-	return d.ShowBytes
-}
-
-func (d DisplayOptions) PrintHeader(w io.Writer) {
-	temp := []string{}
-	if d.ShouldShowLines() {
-		temp = append(temp, "Lines")
-	}
-	if d.ShouldShowWords() {
-		temp = append(temp, "Words")
-	}
-	if d.ShouldShowBytes() {
-		temp = append(temp, "Bytes")
-	}
-
-	line := strings.Join(temp, "\t") + "\t"
-	fmt.Fprintln(w, line)
-}
-
 func main() {
-	opts := DisplayOptions{}
+	opts := display.Options{}
 
 	flag.BoolVar(&opts.ShowLines,
 		"l",
@@ -86,8 +45,9 @@ func main() {
 	log.SetFlags(0)
 
 	wr := tabwriter.NewWriter(os.Stdout, 0, 8, 1, ' ', tabwriter.AlignRight)
+	// create typewirter to format output in tabular format
 
-	totals := Counts{}
+	totals := counter.Counts{}
 	filenames := flag.Args() // get non-flag command-line arguments
 	didError := false
 
@@ -96,7 +56,7 @@ func main() {
 	}
 
 	for _, filename := range filenames {
-		counts, err := CountFile(filename)
+		counts, err := counter.CountFile(filename) // load file, count lines, words, bytes
 		if err != nil {
 			didError = true
 			fmt.Fprintln(os.Stderr, "counter:", err) //print error message to standard error
@@ -108,7 +68,7 @@ func main() {
 
 	if len(filenames) == 0 {
 		// Handle stdin
-		GetCounts(os.Stdin).Print(wr, opts)
+		counter.GetCounts(os.Stdin).Print(wr, opts)
 	}
 
 	if len(filenames) > 1 {
