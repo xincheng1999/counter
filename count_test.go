@@ -187,7 +187,7 @@ func TestGetCounts(t *testing.T) {
 func TestPrintCounts(t *testing.T) {
 	type inputs struct {
 		counts   counter.Counts
-		opts     display.Options
+		opts     display.NewOptionsArgs // display.NewOptionsArgs是可以公开访问的结构体，用于初始化display.Options
 		filename []string
 	}
 
@@ -204,7 +204,7 @@ func TestPrintCounts(t *testing.T) {
 					Words: 5,
 					Bytes: 24,
 				},
-				opts: display.Options{
+				opts: display.NewOptionsArgs{
 					ShowLines: true,
 					ShowWords: true,
 					ShowBytes: true,
@@ -233,7 +233,7 @@ func TestPrintCounts(t *testing.T) {
 					Words: 4,
 					Bytes: 20,
 				},
-				opts: display.Options{
+				opts: display.NewOptionsArgs{
 					ShowLines: true,
 					ShowWords: true,
 					ShowBytes: true,
@@ -249,7 +249,7 @@ func TestPrintCounts(t *testing.T) {
 					Words: 5,
 					Bytes: 24,
 				},
-				opts: display.Options{
+				opts: display.NewOptionsArgs{
 					ShowLines: true,
 					ShowWords: false,
 					ShowBytes: false,
@@ -266,7 +266,7 @@ func TestPrintCounts(t *testing.T) {
 					Words: 5,
 					Bytes: 24,
 				},
-				opts: display.Options{
+				opts: display.NewOptionsArgs{
 					ShowLines: false,
 					ShowWords: true,
 					ShowBytes: false,
@@ -280,7 +280,7 @@ func TestPrintCounts(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			buffer := &bytes.Buffer{}
-			tc.input.counts.Print(buffer, tc.input.opts, tc.input.filename...) // use triple dot syntax as suffix to get a string slice type argument
+			tc.input.counts.Print(buffer, display.NewOptions(tc.input.opts), tc.input.filename...) // use triple dot syntax as suffix to get a string slice type argument
 			if buffer.String() != tc.expected {
 				t.Logf("expected %v got %v", tc.expected, buffer.String())
 				t.Fail()

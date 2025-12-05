@@ -14,33 +14,36 @@ import (
 )
 
 func main() {
-	opts := display.Options{}
+	args := display.NewOptionsArgs{}
 
-	flag.BoolVar(&opts.ShowLines,
+	flag.BoolVar(&args.ShowLines,
 		"l",
 		false,
 		"Used to toggle whether or not to show line count",
 	)
 
-	flag.BoolVar(&opts.ShowWords,
+	flag.BoolVar(&args.ShowWords,
 		"w",
 		false,
 		"Used to toggle whether or not to show word count",
 	)
 
-	flag.BoolVar(&opts.ShowBytes,
+	flag.BoolVar(&args.ShowBytes,
 		"c",
 		false,
 		"Used to toggle whether or not to show byte count",
 	)
 
-	flag.BoolVar(&opts.ShowHeader,
+	flag.BoolVar(&args.ShowHeader,
 		"header",
 		false,
 		"Used to toggle whether or not to show column headers",
 	)
 
 	flag.Parse() // parse command-line flags
+
+	opts := display.NewOptions(args)
+	// 构造 display.Options 结构体实例，封装显示选项
 
 	log.SetFlags(0)
 
@@ -51,7 +54,7 @@ func main() {
 	filenames := flag.Args() // get non-flag command-line arguments
 	didError := false
 
-	if opts.ShowHeader {
+	if opts.ShouldShowHeader() {
 		opts.PrintHeader(wr)
 	}
 
