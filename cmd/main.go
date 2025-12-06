@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"sync"
 	"text/tabwriter"
 
 	"github.com/xincheng1999/counter"
@@ -58,16 +59,29 @@ func main() {
 		opts.PrintHeader(wr)
 	}
 
+	wg := sync.WaitGroup{}
+	wg.Add(len(filenames))
+
+	l := sync.Mutex{}
+
 	for _, filename := range filenames {
-		counts, err := counter.CountFile(filename) // load file, count lines, words, bytes
-		if err != nil {
-			didError = true
-			fmt.Fprintln(os.Stderr, "counter:", err) //print error message to standard error
-			continue
-		}
-		counts.Print(wr, opts, filename)
-		totals.Add(counts)
+		go func() { // anonymous function
+			defer wg.Done() // ensure wg.Done() is called when the function exits
+
+			counts, err := counter.CountFile(filename) // load file, count lines, words, bytes
+			if err != nil {
+				didError = true
+				fmt.Fprintln(os.Stderr, "counter:", err) //print error message to standard error
+				return
+			}
+			l.Lock() // lock mutex to ensure thread-safe access to totals
+			defer l.Unlock()
+			counts.Print(wr, opts, filename)
+			totals.Add(counts)
+		}()
 	}
+
+	wg.Wait() // wait for all goroutines to finish
 
 	if len(filenames) == 0 {
 		// Handle stdin
