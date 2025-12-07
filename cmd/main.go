@@ -17,6 +17,7 @@ import (
 type FileCountResult struct {
 	counts   counter.Counts
 	filename string
+	err      error
 }
 
 func main() {
@@ -64,35 +65,14 @@ func main() {
 		opts.PrintHeader(wr)
 	}
 
-	wg := sync.WaitGroup{} // 创建sync.WaitGroup来等待所有goroutine完成
-	wg.Add(len(filenames))
-
-	ch := make(chan FileCountResult) // 要解除channel写入后的阻塞，需要从channel中读取数据
-
-	for _, filename := range filenames {
-		go func() { // anonymous function
-			defer wg.Done() // ensure wg.Done() is called when the function exits
-
-			counts, err := counter.CountFile(filename) // load file, count lines, words, bytes
-			if err != nil {
-				didError = true
-				fmt.Fprintln(os.Stderr, "counter:", err) //print error message to standard error
-				return
-			}
-
-			ch <- FileCountResult{
-				counts:   counts,
-				filename: filename,
-			}
-		}()
-	}
-
-	go func() {
-		wg.Wait() // wait for all goroutines to finish
-		close(ch) // close the channel after all goroutines are done
-	}()
+	ch := CountFiles(filenames)
 
 	for res := range ch {
+		if res.err != nil {
+			didError = true
+			fmt.Fprintln(os.Stderr, "counter:", res.err)
+			continue // skip this file on error
+		}
 		totals.Add(res.counts)
 		res.counts.Print(wr, opts, res.filename)
 	}
@@ -112,4 +92,33 @@ func main() {
 		os.Exit(1) // exit with status code 1 if there was any error
 	}
 
+}
+
+// 返回的FileCountResult是只能读的channel，防止外部代码向channel写入数据
+func CountFiles(filenames []string) <-chan FileCountResult {
+	ch := make(chan FileCountResult)
+
+	wg := sync.WaitGroup{}
+	wg.Add(len(filenames))
+
+	for _, filename := range filenames {
+		go func() {
+			defer wg.Done()
+
+			res, err := counter.CountFile(filename)
+
+			ch <- FileCountResult{
+				counts:   res,
+				filename: filename,
+				err:      err,
+			}
+		}()
+	}
+
+	go func() {
+		wg.Wait()
+		close(ch)
+	}()
+
+	return ch
 }
