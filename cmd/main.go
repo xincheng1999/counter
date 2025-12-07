@@ -14,6 +14,11 @@ import (
 	"github.com/xincheng1999/counter/display"
 )
 
+type FileCountResult struct {
+	counts   counter.Counts
+	filename string
+}
+
 func main() {
 	args := display.NewOptionsArgs{}
 
@@ -59,10 +64,10 @@ func main() {
 		opts.PrintHeader(wr)
 	}
 
-	wg := sync.WaitGroup{}
+	wg := sync.WaitGroup{} // 创建sync.WaitGroup来等待所有goroutine完成
 	wg.Add(len(filenames))
 
-	l := sync.Mutex{}
+	ch := make(chan FileCountResult) // 要解除channel写入后的阻塞，需要从channel中读取数据
 
 	for _, filename := range filenames {
 		go func() { // anonymous function
@@ -74,14 +79,23 @@ func main() {
 				fmt.Fprintln(os.Stderr, "counter:", err) //print error message to standard error
 				return
 			}
-			l.Lock() // lock mutex to ensure thread-safe access to totals
-			defer l.Unlock()
-			counts.Print(wr, opts, filename)
-			totals.Add(counts)
+
+			ch <- FileCountResult{
+				counts:   counts,
+				filename: filename,
+			}
 		}()
 	}
 
-	wg.Wait() // wait for all goroutines to finish
+	go func() {
+		wg.Wait() // wait for all goroutines to finish
+		close(ch) // close the channel after all goroutines are done
+	}()
+
+	for res := range ch {
+		totals.Add(res.counts)
+		res.counts.Print(wr, opts, res.filename)
+	}
 
 	if len(filenames) == 0 {
 		// Handle stdin
