@@ -54,8 +54,50 @@ func (c Counts) Print(w io.Writer, opts display.Options, suffixes ...string) {
 	fmt.Fprint(w, "\n")
 }
 
-// 从io.Reader接口类型中读取数据，统计行数、单词数和字节数，并返回Counts结构体
 func GetCounts(f io.Reader) Counts {
+	bytesReader, bytesWriter := io.Pipe()
+	wordsReader, wordsWriter := io.Pipe()
+	linesReader, linesWriter := io.Pipe()
+
+	w := io.MultiWriter(bytesWriter, wordsWriter, linesWriter)
+
+	chBytes := make(chan int)
+	chWords := make(chan int)
+	chLines := make(chan int)
+
+	go func() {
+		defer close(chBytes)
+		chBytes <- CountBytes(bytesReader)
+	}()
+
+	go func() {
+		defer close(chWords)
+		chWords <- CountWords(wordsReader)
+	}()
+
+	go func() {
+		defer close(chLines)
+		chLines <- CountLines(linesReader)
+	}()
+
+	io.Copy(w, f)
+	bytesWriter.Close()
+	wordsWriter.Close()
+	linesWriter.Close()
+
+	bytesCount := <-chBytes
+	wordsCount := <-chWords
+	linesCount := <-chLines
+
+	return Counts{
+		lines: linesCount,
+		words: wordsCount,
+		bytes: bytesCount,
+	}
+}
+
+// 从io.Reader接口类型中读取数据，统计行数、单词数和字节数，并返回Counts结构体
+func GetCountsSinglePass(f io.Reader) Counts {
 	res := Counts{}
 
 	isInsideWord := false
