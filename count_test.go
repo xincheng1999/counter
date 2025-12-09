@@ -333,3 +333,30 @@ func TestAddCounts(t *testing.T) {
 		})
 	}
 }
+
+var benchData = []string{
+	"This is a test data string\nthat spans across\nmultipe lines\n",
+	"one two three\nfour five six\nseven eight nine\nten eleven twelve\n",
+	"this is a weird\n\n\n\n\n\n\n string\n",
+}
+
+func BenchmarkGetCounts(b *testing.B) {
+	for i := range b.N {
+		data := benchData[i%len(benchData)]
+
+		r := strings.NewReader(data)
+
+		GetCounts(r)
+	}
+
+}
+
+func BenchmarkGetCountsSinglePass(b *testing.B) {
+	for i := range b.N {
+		data := benchData[i%len(benchData)]
+
+		r := strings.NewReader(data)
+
+		GetCountsSinglePass(r)
+	}
+}
