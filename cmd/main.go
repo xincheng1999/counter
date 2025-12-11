@@ -18,6 +18,7 @@ type FileCountResult struct {
 	counts   counter.Counts
 	filename string
 	err      error
+	idx      int // 添加索引字段，以便在多文件处理时保持结果顺序
 }
 
 func main() {
@@ -67,7 +68,13 @@ func main() {
 
 	ch := CountFiles(filenames)
 
+	result := make([]FileCountResult, len(filenames))
+
 	for res := range ch {
+		result[res.idx] = res
+	}
+
+	for _, res := range result {
 		if res.err != nil {
 			didError = true
 			fmt.Fprintln(os.Stderr, "counter:", res.err)
@@ -101,7 +108,7 @@ func CountFiles(filenames []string) <-chan FileCountResult {
 	wg := sync.WaitGroup{}
 	wg.Add(len(filenames))
 
-	for _, filename := range filenames {
+	for i, filename := range filenames {
 		go func() {
 			defer wg.Done()
 
@@ -111,6 +118,7 @@ func CountFiles(filenames []string) <-chan FileCountResult {
 				counts:   res,
 				filename: filename,
 				err:      err,
+				idx:      i,
 			}
 		}()
 	}

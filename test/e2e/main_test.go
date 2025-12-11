@@ -37,7 +37,7 @@ func TestMain(m *testing.M) {
 func createFile(content string) (*os.File, error) {
 	file, err := os.CreateTemp("", "counter-test-*")
 	if err != nil {
-		return nil, fmt.Errorf("create a file: %w", err)
+		return nil, fmt.Errorf("failed to create a file: %w", err)
 	}
 
 	_, err = file.WriteString(content)
