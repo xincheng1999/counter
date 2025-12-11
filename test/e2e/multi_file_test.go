@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"testing"
+
+	"github.com/xincheng1999/counter/test/assert"
 )
 
 func TestMultipleFiles(t *testing.T) {
@@ -27,9 +29,7 @@ func TestMultipleFiles(t *testing.T) {
 	defer os.Remove(fileC.Name())
 
 	cmd, err := getCommand(fileA.Name(), fileB.Name(), fileC.Name())
-	if err != nil {
-		t.Fatal("couldn't create command:", err)
-	}
+	assert.IfErr(t, err, "couldn't create command")
 
 	stdout := &bytes.Buffer{}
 	cmd.Stdout = stdout
@@ -45,8 +45,5 @@ func TestMultipleFiles(t *testing.T) {
 `), fileA.Name(), fileB.Name(), fileC.Name())
 
 	res := stdout.String()
-	if expected != stdout.String() {
-		t.Logf("expected: %s got: %s", expected, res)
-		t.Fail()
-	}
+	assert.Equal(t, expected, res)
 }

@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/xincheng1999/counter/test/assert"
 )
 
 func getCommand(args ...string) (*exec.Cmd, error) {
@@ -39,10 +41,7 @@ func TestStdin(t *testing.T) {
 
 	expected := " 1 3 14\n"
 
-	if expected != output.String() {
-		t.Log("stdout is not correct, expected:", expected, "got:", output.String())
-		t.Fail()
-	}
+	assert.Equal(t, expected, output.String(), "stdout is not correct")
 }
 
 func TestSingleFile(t *testing.T) {
@@ -77,10 +76,7 @@ func TestSingleFile(t *testing.T) {
 	}
 
 	expected := fmt.Sprintln(" 3 9 38", file.Name())
-	if output.String() != expected {
-		t.Log("stdout not expected, expected:", expected, "get:", output.String())
-		t.Fail()
-	}
+	assert.Equal(t, expected, output.String(), "stdout not expected:")
 }
 
 func TestFlags(t *testing.T) {
@@ -132,10 +128,11 @@ func TestFlags(t *testing.T) {
 
 			output := stdout.String()
 
-			if output != tc.expected {
-				t.Log("output did not match expectation, get:", output, "expected", tc.expected)
-				t.Fail()
-			}
+			assert.Equal(t, tc.expected, output)
+			// if output != tc.expected {
+			// 	t.Log("output did not match expectation, get:", output, "expected", tc.expected)
+			// 	t.Fail()
+			// }
 		})
 	}
 }

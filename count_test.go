@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/xincheng1999/counter/display"
+	"github.com/xincheng1999/counter/test/assert"
 )
 
 func TestCountWords(t *testing.T) {
@@ -70,10 +71,11 @@ func TestCountWords(t *testing.T) {
 			r := strings.NewReader(tc.input)
 			result := GetCounts(r).words
 			//assertion
-			if result != tc.expected {
-				t.Log("input:", tc.input, "expected:", tc.expected, "got:", result)
-				t.Fail()
-			}
+			assert.Equal(t, tc.expected, result)
+			// if result != tc.expected {
+			// 	t.Log("input:", tc.input, "expected:", tc.expected, "got:", result)
+			// 	t.Fail()
+			// }
 		})
 	}
 }
@@ -108,10 +110,7 @@ func TestCountBytes(t *testing.T) {
 			r := strings.NewReader(tc.input)
 			res := GetCounts(r).bytes
 
-			if res != tc.expected {
-				t.Logf("expected: %d got %d", tc.expected, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.expected, res)
 		})
 	}
 }
@@ -149,10 +148,7 @@ func TestCountLines(t *testing.T) {
 			r := strings.NewReader(tc.input)
 			res := GetCounts(r).lines
 
-			if res != tc.expected {
-				t.Logf("expected: %d got %d", tc.expected, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.expected, res)
 		})
 	}
 }
@@ -164,7 +160,7 @@ func TestGetCounts(t *testing.T) {
 		expected Counts
 	}{{
 		name:  "simple five words",
-		input: "one two three four five",
+		input: "one two three four five\n",
 		expected: Counts{
 			lines: 1,
 			words: 5,
@@ -177,9 +173,7 @@ func TestGetCounts(t *testing.T) {
 			r := strings.NewReader(tc.input)
 			res := GetCounts(r)
 
-			if res != tc.expected {
-				t.Logf("expected %v got %v", tc.expected, res)
-			}
+			assert.Equal(t, tc.expected, res)
 		})
 	}
 }
@@ -281,10 +275,7 @@ func TestPrintCounts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			buffer := &bytes.Buffer{}
 			tc.input.counts.Print(buffer, display.NewOptions(tc.input.opts), tc.input.filename...) // use triple dot syntax as suffix to get a string slice type argument
-			if buffer.String() != tc.expected {
-				t.Logf("expected %v got %v", tc.expected, buffer.String())
-				t.Fail()
-			}
+			assert.Equal(t, tc.expected, buffer.String())
 		})
 	}
 }
@@ -326,10 +317,7 @@ func TestAddCounts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			res := tc.input.counts
 			res.Add(tc.input.other)
-			if res != tc.expected {
-				t.Logf("expected %v got %v", tc.expected, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.expected, res)
 		})
 	}
 }

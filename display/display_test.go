@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/xincheng1999/counter/display"
+	"github.com/xincheng1999/counter/test/assert"
 )
 
 func TestShouldShowLines(t *testing.T) {
@@ -31,10 +32,7 @@ func TestShouldShowLines(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			res := tc.input.ShouldShowLines()
-			if res != tc.expected {
-				t.Logf("expected %v got %v", tc.expected, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.expected, res)
 		})
 	}
 }
@@ -57,10 +55,7 @@ func TestShouldShowHeader(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			res := tc.input.ShouldShowHeader()
-			if res != tc.expected {
-				t.Logf("expected %v got %v", tc.expected, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.expected, res)
 		})
 	}
 }

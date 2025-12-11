@@ -3,6 +3,8 @@ package e2e
 import (
 	"bytes"
 	"testing"
+
+	"github.com/xincheng1999/counter/test/assert"
 )
 
 func TestNoExist(t *testing.T) {
@@ -30,13 +32,7 @@ func TestNoExist(t *testing.T) {
 		t.Fail()
 	}
 
-	if stderr.String() != expectedStderr {
-		t.Log("stderr not expected, expected:", expectedStderr, "got:", stderr.String())
-		t.Fail()
-	}
+	assert.Equal(t, expectedStderr, stderr.String(), "stderr does not match")
 
-	if stdout.String() != expectedStdout {
-		t.Log("stdout not expected, expected:", expectedStdout, "got:", stdout.String())
-		t.Fail()
-	}
+	assert.Equal(t, expectedStdout, stdout.String(), "stdout does not match")
 }
