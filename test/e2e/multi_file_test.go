@@ -1,7 +1,6 @@
 package e2e
 
 import (
-	"bytes"
 	"fmt"
 	"os"
 	"testing"
@@ -31,12 +30,9 @@ func TestMultipleFiles(t *testing.T) {
 	cmd, err := getCommand(fileA.Name(), fileB.Name(), fileC.Name())
 	assert.IfErr(t, err, "couldn't create command")
 
-	stdout := &bytes.Buffer{}
-	cmd.Stdout = stdout
+	output, err := cmd.Output()
 
-	if err := cmd.Run(); err != nil {
-		t.Fatal("command failed to run:", err)
-	}
+	assert.IfErr(t, err, "command failed to run")
 
 	expected := fmt.Sprintf((` 1 5 24 %s
  1 3 12 %s
@@ -44,6 +40,6 @@ func TestMultipleFiles(t *testing.T) {
  2 8 36 total
 `), fileA.Name(), fileB.Name(), fileC.Name())
 
-	res := stdout.String()
+	res := string(output)
 	assert.Equal(t, expected, res)
 }
